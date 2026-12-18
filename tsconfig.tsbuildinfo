@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/ImportModal.tsx","./src/components/MapCanvas.tsx","./src/components/Sidebar.tsx","./src/components/TopBar.tsx","./src/core/arrowTypes.ts","./src/core/demoData.ts","./src/core/mapCacheDb.ts","./src/core/mapCodec.ts","./src/types/merge.ts"],"version":"5.9.3"}
