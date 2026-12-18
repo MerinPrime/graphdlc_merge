@@ -161,11 +161,23 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
       <div className="sidebar-scroll">
         {/* Main accordion item */}
-        <div className={`accordion-item ${mainOpen ? 'open' : ''}`}>
+        <div
+          className={`accordion-item ${mainOpen ? 'open' : ''} ${main.visible === false ? 'hidden-layer' : ''}`}
+        >
           <div className="accordion-header" onClick={() => setMainOpen((v) => !v)}>
             {mainOpen ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
             <span className="badge-main">MAIN</span>
             <span className="accordion-name">{main.name.trim() || main.mapId || 'Main'}</span>
+
+            <div className="accordion-actions" onClick={(e) => e.stopPropagation()}>
+              <button
+                type="button"
+                className="icon-tiny"
+                onClick={() => onUpdateMain({ visible: main.visible === false })}
+              >
+                {main.visible !== false ? <Eye size={13} /> : <EyeOff size={13} />}
+              </button>
+            </div>
           </div>
 
           {mainOpen && (

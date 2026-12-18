@@ -287,24 +287,26 @@ export function buildCompositeScene(
   let totalCellsCount = 0;
 
   if (activeTab === 'main') {
-    const { result: mainFiltered, bounds: mainBounds } = getFilteredWithBounds(
-      main.arrows,
-      main.clips,
-    );
-    layers.push({
-      uid: 'main',
-      arrows: mainFiltered,
-      offsetX: 0,
-      offsetY: 0,
-    });
-    totalCellsCount += mainFiltered.length;
-    totalBounds = mergeBounds(totalBounds, mainBounds);
+    if (main.visible !== false) {
+      const { result: mainFiltered, bounds: mainBounds } = getFilteredWithBounds(
+        main.arrows,
+        main.clips,
+      );
+      layers.push({
+        uid: 'main',
+        arrows: mainFiltered,
+        offsetX: 0,
+        offsetY: 0,
+      });
+      totalCellsCount += mainFiltered.length;
+      totalBounds = mergeBounds(totalBounds, mainBounds);
 
-    if (selectedMergeUid === null && main.clips.length > 0) {
-      const keptSet = new Set(mainFiltered);
-      const out = main.arrows.filter((a) => !keptSet.has(a));
-      if (out.length > 0) {
-        clippedOutLayers.push({ uid: 'main-out', arrows: out, offsetX: 0, offsetY: 0 });
+      if (selectedMergeUid === null && main.clips.length > 0) {
+        const keptSet = new Set(mainFiltered);
+        const out = main.arrows.filter((a) => !keptSet.has(a));
+        if (out.length > 0) {
+          clippedOutLayers.push({ uid: 'main-out', arrows: out, offsetX: 0, offsetY: 0 });
+        }
       }
     }
 

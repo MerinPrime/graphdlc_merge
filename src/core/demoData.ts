@@ -80,6 +80,7 @@ export function createDemoWorkspace(): WorkspaceState {
     main: {
       mapId: 'main_bus_01',
       name: 'Main Bus',
+      visible: true,
       rawData: encodeMapData(mainArrows),
       arrows: mainArrows,
       bounds: computeBounds(mainArrows),

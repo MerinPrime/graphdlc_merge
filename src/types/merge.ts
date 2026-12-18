@@ -31,6 +31,7 @@ export type MapLoadStatus = 'idle' | 'loading' | 'loaded' | 'error';
 export interface MainMapState {
   mapId: string;
   name: string;
+  visible: boolean;
   rawData: string;
   arrows: ParsedArrow[];
   bounds: CellBounds | null;

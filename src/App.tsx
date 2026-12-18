@@ -43,6 +43,7 @@ function hydrateWorkspace(raw: WorkspaceState): WorkspaceState {
     ...raw,
     main: {
       ...raw.main,
+      visible: raw.main.visible ?? true,
       arrows: mainArrows,
       bounds: computeBounds(mainArrows),
       clips: raw.main.clips || [],
