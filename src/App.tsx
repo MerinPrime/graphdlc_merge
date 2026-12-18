@@ -131,8 +131,14 @@ export const App: React.FC = () => {
   );
 
   const mergeUrl = useMemo(
-    () => buildGraphDlcUrl(workspace.main.mapId, workspace.merges, true),
-    [workspace.main.mapId, workspace.merges],
+    () =>
+      buildGraphDlcUrl(
+        workspace.main.mapId,
+        workspace.merges,
+        true,
+        workspace.main.clips,
+      ),
+    [workspace.main.mapId, workspace.main.clips, workspace.merges],
   );
 
   const handleAddMerge = () => {
@@ -340,7 +346,7 @@ export const App: React.FC = () => {
         rawData: existing?.rawData || '',
         arrows: existing?.arrows || [],
         bounds: existing?.bounds || null,
-        clips: existing?.clips || [],
+        clips: item.clips,
       };
     });
 
@@ -352,6 +358,7 @@ export const App: React.FC = () => {
       main: {
         ...prev.main,
         mapId: parsed.mainId || prev.main.mapId,
+        clips: parsed.mainClips,
         ...(mainChanged
           ? { rawData: '', arrows: [], bounds: null, isDemo: false, loadStatus: 'idle' }
           : {}),

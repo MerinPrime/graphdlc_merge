@@ -507,9 +507,44 @@ export function buildCompositeScene(
   };
 }
 
+export function parseClipParam(clipStr?: string | null): ClipZone[] {
+  if (!clipStr) return [];
+  const zones: ClipZone[] = [];
+  const parts = clipStr.split('~').filter((p) => p.trim().length > 0);
+  for (let i = 0; i < parts.length; i++) {
+    const part = parts[i].trim();
+    const prefix = part[0]?.toLowerCase();
+    if (prefix !== 'k' && prefix !== 'c') continue;
+    const coords = part.slice(1).split(',');
+    if (coords.length !== 4) continue;
+    const x1 = Number.parseInt(coords[0], 10);
+    const y1 = Number.parseInt(coords[1], 10);
+    const x2 = Number.parseInt(coords[2], 10);
+    const y2 = Number.parseInt(coords[3], 10);
+    if ([x1, y1, x2, y2].some(Number.isNaN)) continue;
+    zones.push({
+      uid: `url_c_${Date.now().toString(36)}_${i}_${Math.random().toString(36).slice(2, 5)}`,
+      mode: prefix === 'k' ? 'keep' : 'cut',
+      x1,
+      y1,
+      x2,
+      y2,
+    });
+  }
+  return zones;
+}
+
+export function encodeClipParam(clips?: ClipZone[]): string {
+  if (!clips || clips.length === 0) return '';
+  return clips
+    .map((c) => `${c.mode === 'keep' ? 'k' : 'c'}${c.x1},${c.y1},${c.x2},${c.y2}`)
+    .join('~');
+}
+
 export interface ParsedGraphDlcUrl {
   mainId: string;
-  merges: Array<{ mapId: string; offsetX: number; offsetY: number }>;
+  mainClips: ClipZone[];
+  merges: Array<{ mapId: string; offsetX: number; offsetY: number; clips: ClipZone[] }>;
 }
 
 export function parseGraphDlcUrl(input: string): ParsedGraphDlcUrl {
@@ -536,38 +571,60 @@ export function parseGraphDlcUrl(input: string): ParsedGraphDlcUrl {
     mainId = url.pathname.replace(/^\/+/, '');
   }
 
+  const mainClips = parseClipParam(url.searchParams.get('clip'));
+
   const mergeParams = url.searchParams.getAll('merge');
   const merges = mergeParams
     .filter((p) => p.trim().length > 0)
     .map((param) => {
-      const [id, xStr, yStr] = param.split(':');
+      const [id, xStr, yStr, clipStr] = param.split(':');
       return {
         mapId: (id ?? '').trim(),
         offsetX: Number.parseInt(xStr || '0', 10) || 0,
         offsetY: Number.parseInt(yStr || '0', 10) || 0,
+        clips: parseClipParam(clipStr),
       };
     })
     .filter((m) => m.mapId.length > 0);
 
-  return { mainId, merges };
+  return { mainId, mainClips, merges };
 }
 
 export function buildGraphDlcUrl(
   mainId: string,
-  merges: Array<{ mapId: string; offsetX: number; offsetY: number; visible?: boolean }>,
+  merges: Array<{
+    mapId: string;
+    offsetX: number;
+    offsetY: number;
+    visible?: boolean;
+    clips?: ClipZone[];
+  }>,
   onlyVisible = false,
+  mainClips: ClipZone[] = [],
 ): string {
   const cleanMain = (mainId || 'your-map-id').trim();
   const activeMerges = merges.filter(
     (m) => m.mapId.trim().length > 0 && (!onlyVisible || m.visible !== false),
   );
-  if (activeMerges.length === 0) {
+  const queryParts: string[] = [];
+
+  const mainClipStr = encodeClipParam(mainClips);
+  if (mainClipStr) {
+    queryParts.push(`clip=${mainClipStr}`);
+  }
+
+  for (const m of activeMerges) {
+    const clipStr = encodeClipParam(m.clips);
+    const suffix = clipStr ? `:${clipStr}` : '';
+    queryParts.push(
+      `merge=${encodeURIComponent(m.mapId.trim())}:${m.offsetX}:${m.offsetY}${suffix}`,
+    );
+  }
+
+  if (queryParts.length === 0) {
     return `https://logic-arrows.io/map-${cleanMain}`;
   }
-  const params = activeMerges
-    .map((m) => `merge=${encodeURIComponent(m.mapId.trim())}:${m.offsetX}:${m.offsetY}`)
-    .join('&');
-  return `https://logic-arrows.io/map-${cleanMain}?${params}`;
+  return `https://logic-arrows.io/map-${cleanMain}?${queryParts.join('&')}`;
 }
 
 export interface FetchedMapInfo {
